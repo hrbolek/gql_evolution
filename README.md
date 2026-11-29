@@ -23,6 +23,9 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m pip install pytest pytest-asyncio pytest-cov aiosqlite
+$env:POSTGRES_DB = "publications_demo"
+$env:DEMODATA = "True"
+.\.venv\Scripts\python.exe -m uvicorn main:app
 ```
 
 Na našem počítači používáme stávající kontejnery a novou databázi `publications_demo`. Původní databázi `data` tím neměníme. Po zapnutí Docker Desktop:
