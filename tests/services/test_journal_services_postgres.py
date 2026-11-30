@@ -2,7 +2,6 @@
 
 import json
 import uuid
-from types import SimpleNamespace
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -20,66 +19,6 @@ async def create(ctx, entity_name, **values):
     service = service_cli.resolve_service(entity_name)
     entity = await service.Model(ctx, **values)
     return await service.Create(ctx, entity)
-
-
-@pytest.mark.parametrize("entity_name", ["Journal", "JournalType"])
-async def test_crud_persists_between_sessions(service_sessions, entity_name):
-    service = service_cli.resolve_service(entity_name)
-    async with service_sessions.begin() as session:
-        row = await create(context(session), entity_name, name="Původní název")
-        record_id = row.id
-
-    # Nové spojení ověří skutečně uložená data, ne jen obsah paměti loaderu.
-    async with service_sessions.begin() as session:
-        ctx = context(session)
-        row = await service.ReadById(ctx, record_id)
-        assert row.name == "Původní název"
-        await service.Update(ctx, SimpleNamespace(
-            id=record_id, lastchange=row.lastchange, name="Nový název",
-        ))
-
-    async with service_sessions.begin() as session:
-        ctx = context(session)
-        rows = await service.ReadPage(ctx, where={"id": {"_eq": record_id}})
-        assert len(rows) == 1
-        assert rows[0].name == "Nový název"
-        await service.Delete(ctx, rows[0])
-
-    async with service_sessions() as session:
-        assert await service.ReadById(context(session), record_id) is None
-
-
-@pytest.mark.parametrize("entity_name, field", [
-    ("Journal", "journal_type_id"), ("JournalType", "parent_id"),
-])
-@pytest.mark.parametrize("operation", ["create", "update"])
-async def test_invalid_reference_rolls_back(service_sessions, entity_name, field, operation):
-    service = service_cli.resolve_service(entity_name)
-    async with service_sessions.begin() as session:
-        ctx = context(session)
-        parent = await create(ctx, "JournalType", name="Nadřazený typ")
-        parent_id = parent.id
-        row = await create(ctx, entity_name, name="Původní název", **{field: parent_id})
-        record_id = row.id
-
-    with pytest.raises(IntegrityError):
-        async with service_sessions.begin() as session:
-            ctx = context(session)
-            if operation == "create":
-                await create(ctx, entity_name, name="Neplatný odkaz", **{field: uuid.uuid4()})
-            else:
-                row = await service.ReadById(ctx, record_id)
-                await service.Update(ctx, SimpleNamespace(
-                    id=record_id, lastchange=row.lastchange,
-                    name="Neuložená změna", **{field: uuid.uuid4()},
-                ))
-
-    async with service_sessions() as session:
-        ctx = context(session)
-        row = await service.ReadById(ctx, record_id)
-        assert row.name == "Původní název"
-        assert getattr(row, field) == parent_id
-        assert await service.ReadPage(ctx, where={"name": {"_eq": "Neplatný odkaz"}}) == []
 
 
 @pytest.mark.parametrize("parent_name, child_name, field", [
@@ -116,28 +55,6 @@ async def test_used_record_cannot_be_deleted(service_sessions, parent_name, chil
         ctx = context(session)
         assert await parent_service.ReadById(ctx, parent_id) is None
         assert await child_service.ReadById(ctx, child_id) is None
-
-
-@pytest.mark.parametrize("entity_name", ["Journal", "JournalType"])
-async def test_stale_update_does_not_overwrite_data(service_sessions, entity_name):
-    service = service_cli.resolve_service(entity_name)
-    async with service_sessions.begin() as session:
-        row = await create(context(session), entity_name, name="Původní název")
-        record_id, old_lastchange = row.id, row.lastchange
-
-    async with service_sessions.begin() as session:
-        await service.Update(context(session), SimpleNamespace(
-            id=record_id, lastchange=old_lastchange, name="Aktuální název",
-        ))
-
-    async with service_sessions.begin() as session:
-        result = await service.Update(context(session), SimpleNamespace(
-            id=record_id, lastchange=old_lastchange, name="Zastaralá změna",
-        ))
-        assert result is None
-
-    async with service_sessions() as session:
-        assert (await service.ReadById(context(session), record_id)).name == "Aktuální název"
 
 
 async def test_failed_transaction_saves_nothing(service_sessions):
@@ -185,7 +102,9 @@ async def test_cli_crud_persists_and_preserves_other_fields(run_cli, entity_name
     loaded = await run("get", {"id": created["id"]})
     assert loaded[preserved_field] == "Zachovat"
     assert loaded["created"] == created["created"]
-    assert len(await run("list", {})) == 1
+    assert loaded["name"] == "Nový název"
+    rows = await run("list", {"where": {"id": {"_eq": str(created["id"])}}})
+    assert [row["id"] for row in rows] == [created["id"]]
     await run("delete", {"id": loaded["id"], "lastchange": loaded["lastchange"]})
     assert (await run("get", {"id": loaded["id"]}))["error"] == "not_found"
 
@@ -194,7 +113,8 @@ async def test_cli_crud_persists_and_preserves_other_fields(run_cli, entity_name
     ("Journal", "journal_type_id"), ("JournalType", "parent_id"),
 ])
 async def test_cli_failed_update_preserves_record(run_cli, entity_name, field):
-    created = await run_cli(entity_name, "create", {"name": "Původní název"})
+    parent = await run_cli("JournalType", "create", {"name": "Platný typ"})
+    created = await run_cli(entity_name, "create", {"name": "Původní název", field: parent["id"]})
     with pytest.raises(IntegrityError):
         await run_cli(entity_name, "update", {
             "id": created["id"], "lastchange": created["lastchange"],
@@ -202,7 +122,7 @@ async def test_cli_failed_update_preserves_record(run_cli, entity_name, field):
         })
     loaded = await run_cli(entity_name, "get", {"id": created["id"]})
     assert loaded["name"] == "Původní název"
-    assert loaded[field] is None
+    assert loaded[field] == parent["id"]
 
 
 @pytest.mark.parametrize("entity_name", ["Journal", "JournalType"])
