@@ -1,4 +1,4 @@
-from sqlalchemy import inspect
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import configure_mappers
 
 from src.DBDefinitions import (
@@ -7,6 +7,7 @@ from src.DBDefinitions import (
     PublicationModel,
     PublicationTypeModel,
     JournalModel,
+    _upgrade_publication_types,
 )
 
 
@@ -75,3 +76,39 @@ def test_publication_types_have_a_self_referential_tree_mapping():
 
     assert child.parent is parent
     assert parent.children == [child]
+
+
+def test_existing_publication_type_table_gets_path_column_and_index():
+    engine = create_engine("sqlite:///:memory:")
+    try:
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "CREATE TABLE publicationtypes (id VARCHAR PRIMARY KEY)"
+            )
+
+            _upgrade_publication_types(connection)
+            _upgrade_publication_types(connection)
+
+            inspector = inspect(connection)
+            column_names = {
+                column["name"]
+                for column in inspector.get_columns("publicationtypes")
+            }
+            index_names = {
+                index["name"]
+                for index in inspector.get_indexes("publicationtypes")
+            }
+            foreign_keys = inspector.get_foreign_keys("publicationtypes")
+
+        assert "path" in column_names
+        assert "parent_id" in column_names
+        assert "ix_publicationtypes_path" in index_names
+        assert "ix_publicationtypes_parent_id" in index_names
+        assert any(
+            foreign_key["constrained_columns"] == ["parent_id"]
+            and foreign_key["referred_table"] == "publicationtypes"
+            and foreign_key["referred_columns"] == ["id"]
+            for foreign_key in foreign_keys
+        )
+    finally:
+        engine.dispose()

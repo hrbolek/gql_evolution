@@ -38,6 +38,7 @@ import decimal
 import inspect as pyinspect
 import typing
 import uuid
+from types import SimpleNamespace
 
 import pytest
 import sqlalchemy
@@ -254,6 +255,22 @@ def make_copy_payload(model_cls: type, source_entity: typing.Any) -> JsonDict:
     payload = serialize_instance(source_entity)
     payload[pk_name] = uuid.uuid4()
 
+    unique_column_names = {
+        column.name
+        for column in model_cls.__table__.columns
+        if column.unique
+    }
+    for constraint in model_cls.__table__.constraints:
+        if isinstance(constraint, sqlalchemy.UniqueConstraint):
+            unique_column_names.update(
+                column.name for column in constraint.columns
+            )
+
+    for column_name in unique_column_names:
+        column = model_cls.__table__.columns[column_name]
+        if isinstance(column.type, sqlalchemy.String):
+            payload[column_name] = f"pytest-service-copy-{uuid.uuid4()}"
+
     return payload
 
 
@@ -276,6 +293,21 @@ def find_update_payload(model_cls: type, fresh_entity_payload: JsonDict) -> Json
 
     if "lastchange" in fresh_entity_payload:
         base_payload["lastchange"] = fresh_entity_payload["lastchange"]
+
+    column_names = get_column_names(model_cls)
+    required_constructor_fields = {
+        name
+        for name, parameter in pyinspect.signature(model_cls).parameters.items()
+        if name in column_names
+        and parameter.default is pyinspect.Parameter.empty
+    }
+    base_payload.update(
+        {
+            name: fresh_entity_payload[name]
+            for name in required_constructor_fields
+            if name in fresh_entity_payload
+        }
+    )
 
     preferred_names = [
         "name",
@@ -431,12 +463,7 @@ async def test_servicedefinitions_crud_copy_existing_entities(
 
                     assert getattr(updated, field_name) == expected_value
 
-            delete_entity = build_instance(
-                model_cls,
-                {
-                    pk_name: copied_id,
-                },
-            )
+            delete_entity = SimpleNamespace(**{pk_name: copied_id})
 
             deleted_result = await service_cls.Delete(
                 ctx=service_context,
@@ -458,12 +485,7 @@ async def test_servicedefinitions_crud_copy_existing_entities(
         finally:
             if created is not None and not deleted:
                 try:
-                    cleanup_entity = build_instance(
-                        model_cls,
-                        {
-                            pk_name: copied_id,
-                        },
-                    )
+                    cleanup_entity = SimpleNamespace(**{pk_name: copied_id})
 
                     await service_cls.Delete(
                         ctx=service_context,

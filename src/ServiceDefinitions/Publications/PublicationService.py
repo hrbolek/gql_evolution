@@ -12,18 +12,15 @@ class PublicationService(BaseService[IDLoader[PublicationModel]]):
 
     @classmethod
     async def CreatePublication(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.create(entity=entity)
+        return await cls.Create(ctx, entity)
 
     @classmethod
     async def UpdatePublication(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.update(entity=entity)
+        return await cls.Update(ctx, entity)
     
     @classmethod
     async def DeletePublication(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.delete(entity.id)
+        return await cls.Delete(ctx, entity)
 
     @classmethod
     async def ViewPublication(cls, ctx: ServiceContext, publication_id):

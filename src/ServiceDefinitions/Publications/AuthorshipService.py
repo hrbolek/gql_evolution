@@ -11,18 +11,15 @@ class AuthorshipService(BaseService[IDLoader[AuthorshipModel]]):
 
     @classmethod
     async def CreateAuthorship(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.create(entity=entity)
+        return await cls.Create(ctx, entity)
 
     @classmethod
     async def UpdateAuthorship(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.update(entity=entity)
+        return await cls.Update(ctx, entity)
     
     @classmethod
     async def DeleteAuthorship(cls, ctx: ServiceContext, entity):
-        loader = await cls.getLoader(ctx)
-        return await loader.delete(entity.id)
+        return await cls.Delete(ctx, entity)
 
     @classmethod
     async def ViewAuthorship(cls, ctx: ServiceContext, authorship_id):
