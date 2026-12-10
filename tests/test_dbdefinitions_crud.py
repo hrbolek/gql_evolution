@@ -160,6 +160,22 @@ def make_copy_payload(model_cls: type, source: JsonDict) -> JsonDict:
 
     payload[pk_name] = uuid.uuid4()
 
+    unique_column_names = {
+        column.name
+        for column in model_cls.__table__.columns
+        if column.unique
+    }
+    for constraint in model_cls.__table__.constraints:
+        if isinstance(constraint, sqlalchemy.UniqueConstraint):
+            unique_column_names.update(
+                column.name for column in constraint.columns
+            )
+
+    for column_name in unique_column_names:
+        column = model_cls.__table__.columns[column_name]
+        if isinstance(column.type, sqlalchemy.String):
+            payload[column_name] = f"pytest-copy-{uuid.uuid4()}"
+
     return payload
 
 

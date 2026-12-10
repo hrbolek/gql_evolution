@@ -38,13 +38,14 @@ import decimal
 import inspect as pyinspect
 import typing
 import uuid
+from types import SimpleNamespace
 
 import pytest
 import sqlalchemy
 from sqlalchemy import inspect
 from sqlalchemy.orm.properties import ColumnProperty
 
-from src.DBDefinitions import ComposeConnectionString, startEngine
+from src.DBDefinitions.seed import init_database_data
 from src.Dataloaders import LoaderMap
 from src.ServiceDefinitions.BaseService import BaseService
 from src.ServiceDefinitions.ServiceContext import ServiceContext, SERVICES
@@ -102,40 +103,12 @@ def service_classes() -> list[tuple[str, type[BaseService]]]:
 
 
 @pytest.fixture
-async def service_context():
-    """
-    Vytvoří ServiceContext nad skutečnou DB session.
-
-    makeDrop=False:
-      Test nesmí mazat databázi.
-
-    makeUp=True:
-      Lokálně pomůže vytvořit tabulky, pokud ještě neexistují.
-    """
-    session_maker = await startEngine(
-        ComposeConnectionString(),
-        makeDrop=False,
-        makeUp=True,
-    )
-
-    assert session_maker is not None, "Unable to create async session maker"
-
-    async with session_maker() as session:
-        loaders = LoaderMap(session)
-
-        ctx = ServiceContext(
-            loaders=loaders,
-            user=None,
-            request=None,
-        )
-
-        yield ctx
-
-    remove = getattr(session_maker, "remove", None)
-    if remove is not None:
-        result = remove()
-        if hasattr(result, "__await__"):
-            await result
+async def service_context(service_sessions, monkeypatch):
+    """Testujeme v novém schématu s ukázkovými daty projektu."""
+    monkeypatch.setenv("DEMODATA", "True")
+    async with service_sessions() as session:
+        await init_database_data(session)
+        yield ServiceContext(loaders=LoaderMap(session), session=session)
 
 
 async def get_service_model(
@@ -253,6 +226,26 @@ def make_copy_payload(model_cls: type, source_entity: typing.Any) -> JsonDict:
 
     payload = serialize_instance(source_entity)
     payload[pk_name] = uuid.uuid4()
+    # Například název typu publikace musí být jedinečný i u kopie.
+    for column in inspect(model_cls).columns:
+        if column.unique and isinstance(column.type, sqlalchemy.String) and payload.get(column.key) is not None:
+            payload[column.key] = uuid.uuid4().hex[:column.type.length]
+
+    unique_column_names = {
+        column.name
+        for column in model_cls.__table__.columns
+        if column.unique
+    }
+    for constraint in model_cls.__table__.constraints:
+        if isinstance(constraint, sqlalchemy.UniqueConstraint):
+            unique_column_names.update(
+                column.name for column in constraint.columns
+            )
+
+    for column_name in unique_column_names:
+        column = model_cls.__table__.columns[column_name]
+        if isinstance(column.type, sqlalchemy.String):
+            payload[column_name] = f"pytest-service-copy-{uuid.uuid4()}"
 
     return payload
 
@@ -276,6 +269,21 @@ def find_update_payload(model_cls: type, fresh_entity_payload: JsonDict) -> Json
 
     if "lastchange" in fresh_entity_payload:
         base_payload["lastchange"] = fresh_entity_payload["lastchange"]
+
+    column_names = get_column_names(model_cls)
+    required_constructor_fields = {
+        name
+        for name, parameter in pyinspect.signature(model_cls).parameters.items()
+        if name in column_names
+        and parameter.default is pyinspect.Parameter.empty
+    }
+    base_payload.update(
+        {
+            name: fresh_entity_payload[name]
+            for name in required_constructor_fields
+            if name in fresh_entity_payload
+        }
+    )
 
     preferred_names = [
         "name",
@@ -415,7 +423,7 @@ async def test_servicedefinitions_crud_copy_existing_entities(
             )
 
             if update_payload is not None:
-                update_entity = build_instance(model_cls, update_payload)
+                update_entity = SimpleNamespace(**update_payload)
 
                 updated = await service_cls.Update(
                     ctx=service_context,
@@ -431,12 +439,7 @@ async def test_servicedefinitions_crud_copy_existing_entities(
 
                     assert getattr(updated, field_name) == expected_value
 
-            delete_entity = build_instance(
-                model_cls,
-                {
-                    pk_name: copied_id,
-                },
-            )
+            delete_entity = SimpleNamespace(**{pk_name: copied_id})
 
             deleted_result = await service_cls.Delete(
                 ctx=service_context,
@@ -458,12 +461,7 @@ async def test_servicedefinitions_crud_copy_existing_entities(
         finally:
             if created is not None and not deleted:
                 try:
-                    cleanup_entity = build_instance(
-                        model_cls,
-                        {
-                            pk_name: copied_id,
-                        },
-                    )
+                    cleanup_entity = SimpleNamespace(**{pk_name: copied_id})
 
                     await service_cls.Delete(
                         ctx=service_context,

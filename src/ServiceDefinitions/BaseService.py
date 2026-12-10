@@ -97,6 +97,14 @@ class BaseService(typing.Generic[T]):
         return await loader.update(entity=entity, extraValues=extraValues)
 
     @classmethod
+    async def UpdateOrFail(cls, ctx, entity, extraValues=None) -> typing.Any:
+        """Jako Update, ale místo None (chybějící záznam nebo zastaralý lastchange) vyhodí chybu."""
+        result = await cls.Update(ctx, entity, extraValues)
+        if result is None:
+            raise ServiceExceptionWithCode("Record not found or 'lastchange' is outdated", code='0d18ddfd-b90c-48a5-9590-1e79529713f9')
+        return result
+
+    @classmethod
     async def Delete(cls, ctx, entity) -> typing.Any:
         loader = await cls.getLoader(ctx)
         return await loader.delete(entity.id)
@@ -112,7 +120,7 @@ class BaseService(typing.Generic[T]):
             logger.exception("Database service operation failed")
             return await cls.call_callback(
                 Error,
-                msg=f"Database error: {e} code({getattr(e, 'code', 'unknown')})",
+                msg="Database operation failed",
                 exception=e,
                 code=getattr(e, 'code', 'unknown'),
             )

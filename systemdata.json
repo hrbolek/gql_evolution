@@ -1,9 +1,323 @@
 {
-    "eventtypes": [
-    ],
-    "events": [
-    ],
-    "event_invitations": [
-    ]
-
+  "journaltypes": [
+    {
+      "id": "51e82bee-1093-4ca5-b19b-889f23fe2625",
+      "name": "scientific",
+      "label": "Vědecký časopis",
+      "parent_id": null,
+      "_chunk": 0
+    },
+    {
+      "id": "27e4b4b1-dceb-4e2b-b329-6623a1833f2c",
+      "name": "scientific_technical",
+      "label": "Vědecký časopis – technické vědy",
+      "parent_id": "51e82bee-1093-4ca5-b19b-889f23fe2625",
+      "_chunk": 1
+    }
+  ],
+  "journals": [
+    {
+      "id": "57bb49d0-7a3b-4f63-b067-38442cbe3ee4",
+      "name": "Ukázkový časopis 01",
+      "short_name": "TEST01",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "3a7c4539-1398-4e47-9ac3-1464cbd7bd81",
+      "name": "Ukázkový časopis 02",
+      "short_name": "TEST02",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "a6db8a33-5406-47e0-a55b-eb86a3eaf9d4",
+      "name": "Ukázkový časopis 03",
+      "short_name": "TEST03",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "e75885f6-296f-48c3-ad79-87d282545efb",
+      "name": "Ukázkový časopis 04",
+      "short_name": "TEST04",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "73931248-e5c6-4a54-aadc-7c71590c48e5",
+      "name": "Ukázkový časopis 05",
+      "short_name": "TEST05",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "8f4530a5-4aa1-4158-8014-5f13488e525f",
+      "name": "Ukázkový časopis 06",
+      "short_name": "TEST06",
+      "journal_type_id": "27e4b4b1-dceb-4e2b-b329-6623a1833f2c"
+    },
+    {
+      "id": "ed6b4cb1-83dc-4255-84bd-9a51a3def4b1",
+      "name": "Ukázkový časopis 07",
+      "short_name": "TEST07",
+      "journal_type_id": "27e4b4b1-dceb-4e2b-b329-6623a1833f2c"
+    },
+    {
+      "id": "aa161e97-c1a8-4f9c-a97a-0f1cd7d8f698",
+      "name": "Ukázkový časopis 08",
+      "short_name": "TEST08",
+      "journal_type_id": "27e4b4b1-dceb-4e2b-b329-6623a1833f2c"
+    },
+    {
+      "id": "94dd46b4-ce99-4a2d-b099-fcc0d0555212",
+      "name": "Ukázkový časopis 09",
+      "short_name": "TEST09",
+      "journal_type_id": "51e82bee-1093-4ca5-b19b-889f23fe2625"
+    },
+    {
+      "id": "ca09e5a4-87de-490b-9b88-702d286c37f9",
+      "name": "Ukázkový časopis 10",
+      "short_name": "TEST10",
+      "journal_type_id": "27e4b4b1-dceb-4e2b-b329-6623a1833f2c"
+    }
+  ],
+  "publicationtypes": [
+    {
+      "id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "name": "journal_article",
+      "label": "Journal Article"
+    }
+  ],
+  "publications": [
+    {
+      "id": "fd13c960-49a9-4c09-b1f7-1d62ee55e2f5",
+      "title": "Využití umělé inteligence ve vzdělávání",
+      "journal_id": "57bb49d0-7a3b-4f63-b067-38442cbe3ee4",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2023-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "3797b2ad-9107-4d75-8bbe-6a916f28b26a",
+      "title": "Moderní přístupy k analýze dat",
+      "journal_id": "3a7c4539-1398-4e47-9ac3-1464cbd7bd81",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2022-01-01 00:00:00",
+      "language": "en"
+    },
+    {
+      "id": "30ac209f-819a-42ba-9e50-4ae32e8adb58",
+      "title": "Digitální transformace ve veřejné správě",
+      "journal_id": "a6db8a33-5406-47e0-a55b-eb86a3eaf9d4",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2024-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "9385a1c6-b4e6-49aa-9b98-9c292e5e0a0a",
+      "title": "Data Quality in Information Systems",
+      "journal_id": "e75885f6-296f-48c3-ad79-87d282545efb",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2021-01-01 00:00:00",
+      "language": "en"
+    },
+    {
+      "id": "c99aa673-7832-4100-9311-60d6abd573a0",
+      "title": "Vývoj informačních systémů v akademickém prostředí",
+      "journal_id": "73931248-e5c6-4a54-aadc-7c71590c48e5",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2025-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "4e84e872-65f0-4ff0-87c1-f458666d7a85",
+      "title": "Analýza kybernetické bezpečnosti v organizacích",
+      "journal_id": "8f4530a5-4aa1-4158-8014-5f13488e525f",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2022-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "27652ea9-4c16-49d0-bd57-15aa479dd20a",
+      "title": "Machine Learning for Predictive Analytics",
+      "journal_id": "ed6b4cb1-83dc-4255-84bd-9a51a3def4b1",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2024-01-01 00:00:00",
+      "language": "en"
+    },
+    {
+      "id": "2cf000fc-657c-4f12-83d4-e5b82d1c5a00",
+      "title": "Udržitelnost a inovace v průmyslu",
+      "journal_id": "aa161e97-c1a8-4f9c-a97a-0f1cd7d8f698",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2023-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "1c70ea3b-2352-4f9f-864d-5ebb3bedc4ac",
+      "title": "Digitalizace zdravotnických služeb",
+      "journal_id": "94dd46b4-ce99-4a2d-b099-fcc0d0555212",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2025-01-01 00:00:00",
+      "language": "cs"
+    },
+    {
+      "id": "444dd288-697d-42a6-939c-8e73ceb5ac98",
+      "title": "Open Data and Smart Cities",
+      "journal_id": "ca09e5a4-87de-490b-9b88-702d286c37f9",
+      "publication_type_id": "d9fb84c0-5281-4f83-8601-c2055c2ae3f4",
+      "year": "2023-01-01 00:00:00",
+      "language": "en"
+    }
+  ],
+  "authors": [
+    {
+      "id": "6dbdd3ad-b3ee-44bf-b3d4-ae5d45180c22",
+      "user_id": "2b41d503-902d-431f-91fe-6f6731c34294",
+      "first_name": "Jana",
+      "last_name": "Nováková",
+      "display_name": "Jana Nováková"
+    },
+    {
+      "id": "51fd9edd-f1a0-4264-b8f3-42d3957fade6",
+      "user_id": "e65f8c5a-dbd3-4551-a131-ef9c8eae214b",
+      "first_name": "Petr",
+      "last_name": "Svoboda",
+      "display_name": "Petr Svoboda"
+    },
+    {
+      "id": "8e5b90c1-7919-403b-8350-7b6b57a530ff",
+      "user_id": "058a7455-ef6e-41a1-99e3-77528d6e57bc",
+      "first_name": "Lucie",
+      "last_name": "Dvořáková",
+      "display_name": "Lucie Dvořáková"
+    },
+    {
+      "id": "91189b92-bb91-4632-8e29-cbe1f86036ee",
+      "user_id": "29ae03ae-bf3c-4183-a754-0c1c5efd8adf",
+      "first_name": "Martin",
+      "last_name": "Král",
+      "display_name": "Martin Král"
+    },
+    {
+      "id": "aa95f717-a426-4f9e-97bf-1370692618a3",
+      "user_id": "ff41945b-52d0-4900-9877-3d813d483317",
+      "first_name": "Anna",
+      "last_name": "Benešová",
+      "display_name": "Anna Benešová"
+    },
+    {
+      "id": "469d1d67-e440-4e96-a04c-31fd5e014e15",
+      "user_id": "2286b621-e8f9-4605-b722-6783d54fc41e",
+      "first_name": "Tomáš",
+      "last_name": "Mareš",
+      "display_name": "Tomáš Mareš"
+    },
+    {
+      "id": "b02fd7c8-e812-45f0-ba24-664d5798b7a0",
+      "user_id": "c1178373-59fb-4d1e-8919-979e4120a35f",
+      "first_name": "Eva",
+      "last_name": "Horáková",
+      "display_name": "Eva Horáková"
+    },
+    {
+      "id": "73763a04-d44e-437b-897a-d90d4531783a",
+      "user_id": "f5627f3e-5aa2-4c44-bb8a-2f6b96fe1403",
+      "first_name": "David",
+      "last_name": "Kučera",
+      "display_name": "David Kučera"
+    },
+    {
+      "id": "6d89f758-7e6c-453b-92ae-586925e509f9",
+      "user_id": "b071b1a0-296a-4a6d-92b5-42e56728c891",
+      "first_name": "Marie",
+      "last_name": "Veselá",
+      "display_name": "Marie Veselá"
+    },
+    {
+      "id": "e6ab0190-5afe-4abe-ae35-ca3b5c8e3ed2",
+      "user_id": "718ead9d-52ad-462b-8fdd-67361ebe3f24",
+      "first_name": "Jan",
+      "last_name": "Procházka",
+      "display_name": "Jan Procházka"
+    }
+  ],
+  "authorships": [
+    {
+      "id": "252195da-a7f6-44f9-ba0b-ecba95387424",
+      "publication_id": "fd13c960-49a9-4c09-b1f7-1d62ee55e2f5",
+      "author_id": "6dbdd3ad-b3ee-44bf-b3d4-ae5d45180c22",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "beb3ba85-d09a-45ce-be6a-4e7891255b4c",
+      "publication_id": "3797b2ad-9107-4d75-8bbe-6a916f28b26a",
+      "author_id": "51fd9edd-f1a0-4264-b8f3-42d3957fade6",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "5cf1ac7d-2876-438d-b189-bef27422d3ac",
+      "publication_id": "30ac209f-819a-42ba-9e50-4ae32e8adb58",
+      "author_id": "8e5b90c1-7919-403b-8350-7b6b57a530ff",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "fd2c8d7a-6397-45d8-96a6-fd8224660a99",
+      "publication_id": "9385a1c6-b4e6-49aa-9b98-9c292e5e0a0a",
+      "author_id": "91189b92-bb91-4632-8e29-cbe1f86036ee",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "0446ddc8-c105-439e-8947-41c6fba782c8",
+      "publication_id": "c99aa673-7832-4100-9311-60d6abd573a0",
+      "author_id": "aa95f717-a426-4f9e-97bf-1370692618a3",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "9b4801fa-9338-475a-9386-eb84390d345b",
+      "publication_id": "4e84e872-65f0-4ff0-87c1-f458666d7a85",
+      "author_id": "469d1d67-e440-4e96-a04c-31fd5e014e15",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "ff0cb816-507f-45b2-a55d-3b230e58fb95",
+      "publication_id": "27652ea9-4c16-49d0-bd57-15aa479dd20a",
+      "author_id": "b02fd7c8-e812-45f0-ba24-664d5798b7a0",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "f458518b-1e16-4620-8db9-2b86f2e5f07e",
+      "publication_id": "2cf000fc-657c-4f12-83d4-e5b82d1c5a00",
+      "author_id": "73763a04-d44e-437b-897a-d90d4531783a",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "62d239f6-a0af-4bf2-b9f1-76b572f03736",
+      "publication_id": "1c70ea3b-2352-4f9f-864d-5ebb3bedc4ac",
+      "author_id": "6d89f758-7e6c-453b-92ae-586925e509f9",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    },
+    {
+      "id": "dfb35d20-96a9-4569-b0e5-3697298e09c7",
+      "publication_id": "444dd288-697d-42a6-939c-8e73ceb5ac98",
+      "author_id": "e6ab0190-5afe-4abe-ae35-ca3b5c8e3ed2",
+      "position": 1,
+      "share": 1.0,
+      "corresponding_author": true
+    }
+  ]
 }
